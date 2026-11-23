@@ -33,7 +33,6 @@
         "Release",
         "Repack",
         "Test",
-        "TestCore",
         "Uninstall"
       ]
     },
@@ -150,7 +149,8 @@
           "description": "The display name of the plugin (e.g. 'Hold Plugin')"
         },
         "ProfileName": {
-          "type": "string"
+          "type": "string",
+          "description": "The name of the vatSys profile where the plugin will be installed"
         },
         "ProjectName": {
           "type": "string",
