@@ -1,4 +1,4 @@
-namespace MyPlugin;
+namespace MyExtension;
 
 public static class WindowKeys
 {

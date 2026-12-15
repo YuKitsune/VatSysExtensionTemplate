@@ -46,7 +46,7 @@ partial class Build : FalloutBuild
     [Parameter("Configuration to build - Default is 'Debug' (local) or 'Release' (server)")]
     readonly Configuration Configuration = IsLocalBuild ? Configuration.Debug : Configuration.Release;
 
-    [Parameter("The name of the vatSys profile to install the plugin to. If empty, the plugin is installed for all the profiles (usually in Program Files).")]
+    [Parameter("The name of the vatSys profile to install the extension to. If empty, the extension is installed for all the profiles (usually in Program Files).")]
     readonly string ProfileName;
 
     [Parameter("Install the plugin build, in place of the extension build")]
@@ -55,7 +55,7 @@ partial class Build : FalloutBuild
     [Parameter("Path to vatSys.exe. If empty, the build downloads vatSys.")]
     readonly AbsolutePath VatSysExePath;
 
-    [Parameter("GitHub token for uploading the plugin to the release")]
+    [Parameter("GitHub token for uploading the extension and the plugin to the release")]
     [Secret]
     readonly string GitHubToken;
 
@@ -65,21 +65,21 @@ partial class Build : FalloutBuild
     [Parameter("Version to use instead of the version in version.txt (e.g. 1.0.0-rc1)")]
     readonly string ForceVersion;
 
-    const string ReleasePluginName = "MyPlugin";
-    const string DebugPluginName = "MyPlugin - Debug";
-    const string PluginAssemblyFileName = "MyPlugin.dll";
+    const string ReleaseExtensionName = "MyExtension";
+    const string DebugExtensionName = "MyExtension - Debug";
+    const string ExtensionAssemblyFileName = "MyExtension.dll";
 
-    // ILRepack does not merge these assemblies into the plugin assembly
+    // ILRepack does not merge these assemblies into the extension assembly
     static readonly string[] RepackExcludedAssemblyFileNames =
     [
-        // Harmony must stay a separate assembly. Do not merge it into the plugin assembly.
+        // Harmony must stay a separate assembly. Do not merge it into the extension assembly.
         // "0Harmony.dll",
     ];
 
-    string PluginDirectoryName => Configuration == Configuration.Debug ? DebugPluginName : ReleasePluginName;
+    string ExtensionDirectoryName => Configuration == Configuration.Debug ? DebugExtensionName : ReleaseExtensionName;
 
-    AbsolutePath PluginProjectPath => RootDirectory / "source" / "MyPlugin" / "MyPlugin.csproj";
-    AbsolutePath TestsProjectPath => RootDirectory / "source" / "MyPlugin.Tests" / "MyPlugin.Tests.csproj";
+    AbsolutePath ExtensionProjectPath => RootDirectory / "source" / "MyExtension" / "MyExtension.csproj";
+    AbsolutePath TestsProjectPath => RootDirectory / "source" / "MyExtension.Tests" / "MyExtension.Tests.csproj";
 
     // The project builds as a vatSys extension, and as a normal vatSys plugin
     AbsolutePath ExtensionBuildOutputDirectory => TemporaryDirectory / "build" / "extension";
@@ -91,7 +91,7 @@ partial class Build : FalloutBuild
 
     // A build without a version uses the short commit hash, so that you can find the commit of the package
     string ShortCommit => GitRepository.Commit[..7];
-    AbsolutePath PluginZipPath => PackageOutputDirectory / $"MyPlugin.{GetVersion() ?? ShortCommit}.zip";
+    AbsolutePath PluginZipPath => PackageOutputDirectory / $"MyExtension.{GetVersion() ?? ShortCommit}.zip";
 
     // release-please keeps the release version in this file
     AbsolutePath VersionFilePath => RootDirectory / "version.txt";
@@ -106,8 +106,8 @@ partial class Build : FalloutBuild
                 version ?? "(none)",
                 Configuration);
 
-            CompilePlugin(ExtensionBuildOutputDirectory, buildAsPlugin: false, vatSysExePath, version);
-            CompilePlugin(PluginBuildOutputDirectory, buildAsPlugin: true, vatSysExePath, version);
+            CompileProject(ExtensionBuildOutputDirectory, buildAsPlugin: false, vatSysExePath, version);
+            CompileProject(PluginBuildOutputDirectory, buildAsPlugin: true, vatSysExePath, version);
 
             // The VatSysExtensions.Hosting package copies extension.json to the output directory. The plugin build must
             // not contain it: in a vatSys plugins directory, the extension host would also load the plugin as an
@@ -119,8 +119,8 @@ partial class Build : FalloutBuild
         .DependsOn(Compile)
         .Executes(() =>
         {
-            RepackPluginAssembly(ExtensionBuildOutputDirectory);
-            RepackPluginAssembly(PluginBuildOutputDirectory);
+            RepackAssembly(ExtensionBuildOutputDirectory);
+            RepackAssembly(PluginBuildOutputDirectory);
         });
 
     Target Test => _ => _
@@ -135,11 +135,11 @@ partial class Build : FalloutBuild
     Target Uninstall => _ => _
         .Executes(() =>
         {
-            ExtensionBuildTasks.Uninstall(DebugPluginName, ProfileName);
-            ExtensionBuildTasks.Uninstall(ReleasePluginName, ProfileName);
+            ExtensionBuildTasks.Uninstall(DebugExtensionName, ProfileName);
+            ExtensionBuildTasks.Uninstall(ReleaseExtensionName, ProfileName);
         });
 
-    // Installs the extension, or the plugin. Do not install both, because vatSys would run the plugin two times.
+    // Installs the extension, or the plugin. Do not install both, because vatSys would run the extension two times.
     Target Install => _ => _
         .DependsOn(Repack)
         .DependsOn(Uninstall)
@@ -147,11 +147,11 @@ partial class Build : FalloutBuild
         {
             if (!InstallAsPlugin)
             {
-                ExtensionBuildTasks.Install(ExtensionBuildOutputDirectory, PluginDirectoryName, ProfileName);
+                ExtensionBuildTasks.Install(ExtensionBuildOutputDirectory, ExtensionDirectoryName, ProfileName);
                 return;
             }
 
-            var pluginDirectory = ExtensionBuildTasks.GetPluginsDirectory(ProfileName) / PluginDirectoryName;
+            var pluginDirectory = ExtensionBuildTasks.GetPluginsDirectory(ProfileName) / ExtensionDirectoryName;
             try
             {
                 pluginDirectory.CreateOrCleanDirectory();
@@ -249,12 +249,12 @@ partial class Build : FalloutBuild
             }
         });
 
-    void CompilePlugin(AbsolutePath outputDirectory, bool buildAsPlugin, AbsolutePath vatSysExePath, string version)
+    void CompileProject(AbsolutePath outputDirectory, bool buildAsPlugin, AbsolutePath vatSysExePath, string version)
     {
         DotNetTasks.DotNetBuild(s =>
         {
             s = s
-                .SetProjectFile(PluginProjectPath)
+                .SetProjectFile(ExtensionProjectPath)
                 .SetConfiguration(Configuration)
                 .SetOutputDirectory(outputDirectory)
                 .SetProperty("VatSysExePath", vatSysExePath)
@@ -278,10 +278,10 @@ partial class Build : FalloutBuild
         });
     }
 
-    // Merges MyPlugin.Core and all the other dependencies into the plugin assembly, and deletes the merged files
-    void RepackPluginAssembly(AbsolutePath outputDirectory)
+    // Merges MyExtension.Core and all the other dependencies into the extension assembly, and deletes the merged files
+    void RepackAssembly(AbsolutePath outputDirectory)
     {
-        var mainAssembly = outputDirectory / PluginAssemblyFileName;
+        var mainAssembly = outputDirectory / ExtensionAssemblyFileName;
         var assembliesToMerge = outputDirectory
             .GlobFiles("*.dll")
             .Except([mainAssembly, ..RepackExcludedAssemblyFileNames.Select(f => outputDirectory / f)])
@@ -315,7 +315,7 @@ partial class Build : FalloutBuild
     }
 
     // The parameter, or a vatSys that the build downloaded before, or a vatSys that the build downloads now. Thus, you
-    // do not need vatSys to build the plugin (for example, in GitHub Actions).
+    // do not need vatSys to build the extension (for example, in GitHub Actions).
     async Task<AbsolutePath> GetVatSysExePath()
     {
         if (VatSysExePath != null)

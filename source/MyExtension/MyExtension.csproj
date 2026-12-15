@@ -44,7 +44,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\MyPlugin.Core\MyPlugin.Core.csproj" />
+        <ProjectReference Include="..\MyExtension.Core\MyExtension.Core.csproj" />
     </ItemGroup>
 
     <!-- This is the only project that references vatSys -->

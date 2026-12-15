@@ -3,7 +3,7 @@ using System.ComponentModel.Composition;
 using vatsys.Plugin;
 using VatSysExtensions.Hosting;
 
-namespace MyPlugin;
+namespace MyExtension;
 
 /// <summary>
 /// Runs the extension as a normal vatSys plugin, without the vatSys Extension Host. Only the plugin build

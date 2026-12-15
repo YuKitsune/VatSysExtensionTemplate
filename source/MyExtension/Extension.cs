@@ -1,9 +1,9 @@
 using System.Windows.Forms;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
-using MyPlugin.Core;
-using MyPlugin.ViewModels;
-using MyPlugin.Windows;
+using MyExtension.Core;
+using MyExtension.ViewModels;
+using MyExtension.Windows;
 using vatsys;
 using vatsys.Plugin;
 using VatSysExtensions.Core;
@@ -13,7 +13,7 @@ using VatSysExtensions.MediatR;
 using VatSysExtensions.Messaging;
 using VatSysExtensions.Windows;
 
-namespace MyPlugin;
+namespace MyExtension;
 
 /// <summary>
 /// The vatSys extension. The vatSys Extension Host starts and stops it while vatSys runs. The plugin build runs it as
@@ -22,15 +22,15 @@ namespace MyPlugin;
 public class Extension : IExtension
 {
 #if DEBUG
-    public const string Name = "My Plugin - Debug";
+    public const string Name = "My Extension - Debug";
 #else
-    public const string Name = "My Plugin";
+    public const string Name = "My Extension";
 #endif
 
     /// <summary>
-    /// The name that other plugins use to send messages to this plugin. Keep it the same as the ID in extension.json.
+    /// The name that other plugins use to send messages to this extension. Keep it the same as the ID in extension.json.
     /// </summary>
-    public const string MailboxName = "dev.example.my-plugin";
+    public const string MailboxName = "dev.example.my-extension";
 
     // The actions that undo the start, in the opposite sequence of the start
     readonly Stack<Action> _stopActions = new();

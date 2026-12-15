@@ -1,7 +1,7 @@
-namespace MyPlugin.Core;
+namespace MyExtension.Core;
 
 /// <summary>
-/// An example of state that the plugin keeps. Replace it with the state of your plugin.
+/// An example of state that the extension keeps. Replace it with the state of your extension.
 /// </summary>
 /// <remarks>
 /// The MediatR handlers can run on any thread. Thus, the counter is thread-safe.

@@ -120,34 +120,34 @@
           ],
           "description": "Configuration to build - Default is 'Debug' (local) or 'Release' (server)"
         },
+        "ExtensionName": {
+          "type": "string",
+          "description": "The display name of the extension (e.g. 'Hold Extension')"
+        },
         "ForceVersion": {
           "type": "string",
           "description": "Version to use instead of the version in version.txt (e.g. 1.0.0-rc1)"
         },
         "GitHubToken": {
           "type": "string",
-          "description": "GitHub token for uploading the plugin to the release",
+          "description": "GitHub token for uploading the extension and the plugin to the release",
           "default": "Secrets must be entered via 'fallout :secrets [profile]'"
-        },
-        "MailboxName": {
-          "type": "string",
-          "description": "The reverse DNS name of the plugin mailbox (e.g. 'dev.example.hold')"
         },
         "InstallAsPlugin": {
           "type": "boolean",
           "description": "Install the plugin build, in place of the extension build"
         },
-        "PluginName": {
+        "MailboxName": {
           "type": "string",
-          "description": "The display name of the plugin (e.g. 'Hold Plugin')"
+          "description": "The reverse DNS name of the extension mailbox (e.g. 'dev.example.hold')"
         },
         "ProfileName": {
           "type": "string",
-          "description": "The name of the vatSys profile to install the plugin to. If empty, the plugin is installed for all the profiles (usually in Program Files)."
+          "description": "The name of the vatSys profile to install the extension to. If empty, the extension is installed for all the profiles (usually in Program Files)."
         },
         "ProjectName": {
           "type": "string",
-          "description": "The name of the project, the assembly, and the root namespace (e.g. 'HoldPlugin')"
+          "description": "The name of the project, the assembly, and the root namespace (e.g. 'HoldExtension')"
         },
         "VatSysExePath": {
           "type": "string",
