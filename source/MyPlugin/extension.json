@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "dev.example.my-plugin",
+  "name": "My Plugin",
+  "version": "0.0.0",
+  "description": "A vatSys extension made from the vatSys Plugin Template.",
+  "entryAssembly": "MyPlugin.dll"
+}

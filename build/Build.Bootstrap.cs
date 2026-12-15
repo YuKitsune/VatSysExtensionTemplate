@@ -23,7 +23,7 @@ partial class Build
     // The Bootstrap target deletes this file when it is complete, because the bootstrapped project does not use it
     AbsolutePath BootstrapBuildFilePath => RootDirectory / "build" / "Build.Bootstrap.cs";
 
-    static readonly string[] BootstrapFileExtensions = [".cs", ".csproj", ".slnx", ".xaml", ".bat"];
+    static readonly string[] BootstrapFileExtensions = [".cs", ".csproj", ".slnx", ".xaml", ".bat", ".json"];
 
     [Parameter("The display name of the plugin (e.g. 'Hold Plugin')")]
     readonly string PluginName;

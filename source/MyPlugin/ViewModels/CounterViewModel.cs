@@ -2,21 +2,21 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MediatR;
 using MyPlugin.Core.Contracts;
-using vatSysToolbox;
+using VatSysExtensions.Core;
 
 namespace MyPlugin.ViewModels;
 
 public partial class CounterViewModel : ObservableObject
 {
     readonly IMediator _mediator;
-    readonly IErrorReporter _errorReporter;
+    readonly IErrorWindow _errorWindow;
 
     [ObservableProperty] int _count;
 
-    public CounterViewModel(IMediator mediator, IErrorReporter errorReporter)
+    public CounterViewModel(IMediator mediator, IErrorWindow errorWindow)
     {
         _mediator = mediator;
-        _errorReporter = errorReporter;
+        _errorWindow = errorWindow;
 
         // The window can open after the counter changes. Thus, get the current value.
         _ = LoadCount();
@@ -30,7 +30,7 @@ public partial class CounterViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex, "Cannot get the value of the counter");
+            _errorWindow.Show($"Cannot get the value of the counter: {ex.Message}");
         }
     }
 
@@ -44,7 +44,7 @@ public partial class CounterViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex, "Cannot increment the counter");
+            _errorWindow.Show($"Cannot increment the counter: {ex.Message}");
         }
     }
 }
