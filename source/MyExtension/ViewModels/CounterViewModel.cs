@@ -18,7 +18,7 @@ public partial class CounterViewModel : ObservableObject
         _mediator = mediator;
         _errorWindow = errorWindow;
 
-        // The window can open after the counter changes. Thus, get the current value.
+        // The window can open after the counter changes. So get the current value.
         _ = LoadCount();
     }
 
@@ -34,7 +34,7 @@ public partial class CounterViewModel : ObservableObject
         }
     }
 
-    // The command runs on the UI thread, and the await continues on the UI thread. Thus, you can change Count here.
+    // The command runs on the UI thread, and the await continues on the UI thread. So you can change Count here.
     [RelayCommand]
     async Task Increment()
     {

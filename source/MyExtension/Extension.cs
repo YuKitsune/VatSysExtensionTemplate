@@ -79,7 +79,7 @@ public class Extension : IExtension
         return Task.CompletedTask;
     }
 
-    // Undo all that StartAsync did. After the stop, the extension host disposes the services. Thus, the messenger
+    // Undo all that StartAsync did. After the extension is stopped, the extension host disposes the services. So the messenger
     // closes its mailbox, and the work queue stops.
     public Task StopAsync(IServiceProvider serviceProvider, CancellationToken cancellationToken)
     {

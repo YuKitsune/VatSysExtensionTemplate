@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-    <!-- Do not reference vatSys from this project. Thus, you can build and test it on Windows, macOS, and Linux. -->
+    <!-- Do not reference vatSys from this project. So you can build and test it on Windows, macOS, and Linux. -->
     <PropertyGroup>
         <TargetFrameworks>net472;net10.0</TargetFrameworks>
         <ImplicitUsings>enable</ImplicitUsings>

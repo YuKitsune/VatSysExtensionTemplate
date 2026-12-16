@@ -316,7 +316,7 @@ partial class Build : FalloutBuild
             assembly.DeleteFile();
     }
 
-    // The parameter, or a vatSys that the build downloaded before or downloads now. Thus, you do not need vatSys to
+    // The parameter, or a vatSys that the build downloaded before or downloads now. So you do not need vatSys to
     // build the extension (for example, in GitHub Actions).
     async Task<AbsolutePath> GetVatSysExePath() =>
         VatSysExePath ?? await VatSysBuildTasks.FindOrDownloadVatSys(TemporaryDirectory / "vatsys-setup");
@@ -330,7 +330,7 @@ partial class Build : FalloutBuild
 
         var releaseVersion = VersionFilePath.ReadAllText().Trim();
 
-        // A tag build checks out the release commit without a branch. Thus, also use the release version when the
+        // A tag build checks out the release commit without a branch. So also use the release version when the
         // commit has the tag of the release version.
         var isReleaseBuild =
             GetBranchName() is "main" or "master" ||

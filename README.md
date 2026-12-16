@@ -14,10 +14,10 @@
 ## What's Included
 
 - **[vatSys Extensions](https://github.com/YuKitsune/vatSysToolbox):** The common code that vatSys extensions need. The extension uses it to show errors, show WPF views in vatSys windows, do background work, and send messages to other plugins. The packages are configured and ready to use.
-- **[MediatR](https://github.com/LuckyPennySoftware/MediatR):** Sends requests from the extension to the handlers in `MyExtension.Core`. Thus, the logic of the extension stays separate from vatSys. It also handles the messages from other plugins.
+- **[MediatR](https://github.com/LuckyPennySoftware/MediatR):** Sends requests from the extension to the handlers in `MyExtension.Core`. So the logic of the extension stays separate from vatSys. It also handles the messages from other plugins.
 - **[MVVM Community Toolkit](https://learn.microsoft.com/dotnet/communitytoolkit/mvvm/):** Makes the view models of the WPF windows. It generates the properties and the commands that the views bind to.
-- **[Polyfill](https://github.com/SimonCropp/Polyfill):** Adds the newer C# features and .NET APIs to .NET Framework 4.7.2, which vatSys uses. Thus, you can use records and `init` properties in the extension.
-- **[xUnit](https://xunit.net/), [Shouldly](https://docs.shouldly.org/), and [NSubstitute](https://nsubstitute.github.io/):** Test `MyExtension.Core`. The tests do not need vatSys, thus they run on Windows, macOS, and Linux.
+- **[Polyfill](https://github.com/SimonCropp/Polyfill):** Adds the newer C# features and .NET APIs to .NET Framework 4.7.2, which vatSys uses. So you can use records and `init` properties in the extension.
+- **[xUnit](https://xunit.net/), [Shouldly](https://docs.shouldly.org/), and [NSubstitute](https://nsubstitute.github.io/):** Test `MyExtension.Core`. The tests do not need vatSys, so they run on Windows, macOS, and Linux.
 - **[Fallout](https://github.com/Fallout-build/Fallout):** Builds the extension. It compiles, tests, installs, packages, and releases the extension, with the same commands on your computer and in GitHub Actions. It also downloads vatSys, so you do not need vatSys installed to build the extension. The `VatSysExtensions.Fallout` package gives the vatSys build tasks.
 - **[ILRepack](https://github.com/gluck/il-repack):** Merges the dependencies into the extension assembly. This prevents conflicts with other plugins that use different versions of the same assemblies. See [ILRepack](#ilrepack).
 - **[release-please](https://github.com/googleapis/release-please):** Makes the releases from the commit messages. It updates the changelog and the version, and creates the GitHub release. See [Distribution](#distribution).
@@ -27,7 +27,7 @@
 
 ### Prerequisites
 
-You can build and test most of your extension on Windows, macOS, or Linux. But vatSys runs only on Windows. Thus, to build the extension, install it, and try it in vatSys, you must use Windows.
+You can build and test most of your extension on Windows, macOS, or Linux. But vatSys runs only on Windows. So to build the extension, install it, and try it in vatSys, you must use Windows.
 
 On all computers, you need the .NET SDK, version 10.0.401 or later. This is the version that `global.json` specifies. Get it from the [.NET download page](https://dotnet.microsoft.com/download).
 
@@ -116,7 +116,7 @@ The `build` workflow runs the tests for each push and pull request to `main`. Th
 ## Project Structure
 
 - `MyExtension`: The vatSys extension, and the plugin build of it. It connects vatSys to the logic in `MyExtension.Core`. It also contains the windows and the menu items. This is the only project that references vatSys.
-- `MyExtension.Core`: The logic of the extension. It does not reference vatSys. It targets .NET Framework 4.7.2 for the extension, and .NET 10 for the tests. Thus, you can develop it on Windows, macOS, and Linux.
+- `MyExtension.Core`: The logic of the extension. It does not reference vatSys. It targets .NET Framework 4.7.2 for the extension, and .NET 10 for the tests. So you can develop it on Windows, macOS, and Linux.
 - `MyExtension.Tests`: The xUnit tests of `MyExtension.Core`. It targets .NET 10, and it does not reference `MyExtension`.
 - `build`: The Fallout build. It compiles, tests, installs, packages, and releases the extension.
 
@@ -181,7 +181,7 @@ The logs also go to a file each day, for example `Documents\vatSys Files\MyExten
 services.AddLogging(logging => logging.AddFile(Path.Combine(Helpers.GetFilesFolder(), "MyExtension-{Date}.log")));
 ```
 
-The service provider closes the file after the extension is stopped, thus a new build of the extension can open it again.
+The service provider closes the file after the extension is stopped, so a new build of the extension can open it again.
 
 ## Distribution
 
@@ -194,10 +194,10 @@ The template uses [release-please](https://github.com/googleapis/release-please)
 
 The release contains two files:
 
-- `dev.example.my-extension-<version>.vsext`: The extension. The extension host extracts it, thus the users do not need to unblock its files.
+- `dev.example.my-extension-<version>.vsext`: The extension. The extension host extracts it, so the users do not need to unblock its files.
 - `MyExtension.<version>.zip`: The plugin. It contains the plugin assembly, `unblock-dlls.bat`, `CHANGELOG.md`, and `version.txt`.
 
-On `main` and on release tags, the build uses the version in `version.txt`. On other branches, the build does not set a version. Thus, the assembly has the version in the project file (`0.0.0`), and the names of the packages have the short commit hash (for example, `MyExtension.1a2b3c4.zip`). To build a different version, set `--force-version`.
+On `main` and on release tags, the build uses the version in `version.txt`. On other branches, the build does not set a version. So the assembly has the version in the project file (`0.0.0`), and the names of the packages have the short commit hash (for example, `MyExtension.1a2b3c4.zip`). To build a different version, set `--force-version`.
 
 The version of the extension is in `extension.json`. It's written by the `Package` build target. The `AssemblyVersion` is not set as WPF will read the views of another build that has the same assembly version (for example, two debug builds). See [VatSysExtensions.Wpf](https://github.com/YuKitsune/vatSysToolbox/blob/main/source/VatSysExtensions.Wpf/README.md#assembly-versions).
 

@@ -24,7 +24,7 @@ jobs:
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
-      # A tag that GITHUB_TOKEN pushes does not start other workflows. Thus, start the release workflow explicitly.
+      # A tag that GITHUB_TOKEN pushes does not start other workflows. So start the release workflow explicitly.
       - name: 'Run: release workflow'
         if: ${{ steps.release.outputs.release_created }}
         run: gh workflow run release.yml --ref ${{ steps.release.outputs.tag_name }}
