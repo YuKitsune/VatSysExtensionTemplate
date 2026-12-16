@@ -40,7 +40,7 @@ public class Extension : IExtension
     IMediator _mediator = null!;
 
     // The service collection already contains the logging services and ExtensionContext
-    public void ConfigureExtension(IServiceCollection services)
+    public void ConfigureExtension(IServiceCollection services, ExtensionContext context)
     {
         services
             .AddErrorWindow(Name)
