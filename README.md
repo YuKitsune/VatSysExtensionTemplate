@@ -170,6 +170,19 @@ The view model uses the [MVVM Community Toolkit](https://learn.microsoft.com/dot
 
 The `Compile` target makes both builds. The `Package` target makes a `.vsext` package for the extension and a zip file for the plugin, and the release contains both.
 
+## Logging
+
+Write the logs with `ILogger<T>` from `Microsoft.Extensions.Logging`. `Extension.StartAsync` has an example. The extension host shows the logs of the extension in the Extension Manager.
+In the plugin build, the logs go to `System.Diagnostics.Trace`, because vatSys has no log for the plugins.
+
+The logs also go to a file each day, for example `Documents\vatSys Files\MyExtension-20260101.log`. The [Serilog.Extensions.Logging.File](https://www.nuget.org/packages/Serilog.Extensions.Logging.File) package writes them.
+
+```csharp
+services.AddLogging(logging => logging.AddFile(Path.Combine(Helpers.GetFilesFolder(), "MyExtension-{Date}.log")));
+```
+
+The service provider closes the file after the extension is stopped, thus a new build of the extension can open it again.
+
 ## Distribution
 
 The template uses [release-please](https://github.com/googleapis/release-please) and [Conventional Commits](https://www.conventionalcommits.org/) to make releases:
@@ -185,6 +198,8 @@ The release contains two files:
 - `MyExtension.<version>.zip`: The plugin. It contains the plugin assembly, `unblock-dlls.bat`, `CHANGELOG.md`, and `version.txt`.
 
 On `main` and on release tags, the build uses the version in `version.txt`. On other branches, the build does not set a version. Thus, the assembly has the version in the project file (`0.0.0`), and the names of the packages have the short commit hash (for example, `MyExtension.1a2b3c4.zip`). To build a different version, set `--force-version`.
+
+The version of the extension is in `extension.json`. It's written by the `Package` build target. The `AssemblyVersion` is not set as WPF will read the views of another build that has the same assembly version (for example, two debug builds). See [VatSysExtensions.Wpf](https://github.com/YuKitsune/vatSysToolbox/blob/main/source/VatSysExtensions.Wpf/README.md#assembly-versions).
 
 The `build` workflow does not run for the release pull request, because GitHub does not run workflows for pull requests that `GITHUB_TOKEN` opens. It runs when you merge the pull request into `main`.
 

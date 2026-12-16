@@ -1,6 +1,8 @@
+using System.IO;
 using System.Windows.Forms;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using MyExtension.Core;
 using MyExtension.ViewModels;
 using MyExtension.Windows;
@@ -43,6 +45,8 @@ public class Extension : IExtension
     public void ConfigureExtension(IServiceCollection services, ExtensionContext context)
     {
         services
+            // The logs also go to a file in the vatSys Files folder, with a new file each day
+            .AddLogging(logging => logging.AddFile(Path.Combine(Helpers.GetFilesFolder(), "MyExtension-{Date}.log")))
             .AddErrorWindow(Name)
             .AddWindowManager()
             .AddWorkQueue()
@@ -69,6 +73,9 @@ public class Extension : IExtension
         messenger.Start();
 
         _stopActions.Push(() => _windowManager.Close(WindowKeys.Counter));
+
+        // The logs show in the Extension Manager. In the plugin build, they go to System.Diagnostics.Trace.
+        serviceProvider.GetRequiredService<ILogger<Extension>>().LogInformation("{Name} started", Name);
         return Task.CompletedTask;
     }
 
