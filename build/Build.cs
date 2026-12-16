@@ -268,11 +268,13 @@ partial class Build : FalloutBuild
             if (version is null)
                 return s;
 
-            // The assembly version and the file version cannot have a pre-release label or build metadata
+            // The file version cannot have a pre-release label or build metadata. Do not set the assembly version. The
+            // SDK makes it from the version. If the build or the project sets it, the XAML compiler adds it to the pack
+            // URIs of the views, and WPF can read the XAML of another build that has the same assembly version (for
+            // example, two debug builds).
             var majorMinorPatch = version.Split('-', '+')[0];
             return s
                 .SetVersion(version)
-                .SetAssemblyVersion(majorMinorPatch)
                 .SetFileVersion(majorMinorPatch)
                 .SetInformationalVersion(version);
         });
