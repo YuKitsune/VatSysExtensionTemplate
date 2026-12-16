@@ -314,19 +314,10 @@ partial class Build : FalloutBuild
             assembly.DeleteFile();
     }
 
-    // The parameter, or a vatSys that the build downloaded before, or a vatSys that the build downloads now. Thus, you
-    // do not need vatSys to build the extension (for example, in GitHub Actions).
-    async Task<AbsolutePath> GetVatSysExePath()
-    {
-        if (VatSysExePath != null)
-            return VatSysExePath;
-
-        var setupDirectory = TemporaryDirectory / "vatsys-setup";
-        var downloadedExePath = setupDirectory / "bin" / "vatSys.exe";
-        return downloadedExePath.FileExists()
-            ? downloadedExePath
-            : await VatSysBuildTasks.DownloadVatSys(setupDirectory);
-    }
+    // The parameter, or a vatSys that the build downloaded before or downloads now. Thus, you do not need vatSys to
+    // build the extension (for example, in GitHub Actions).
+    async Task<AbsolutePath> GetVatSysExePath() =>
+        VatSysExePath ?? await VatSysBuildTasks.FindOrDownloadVatSys(TemporaryDirectory / "vatsys-setup");
 
     // The version of a release build (e.g., "1.2.3"), or null for all other builds. A build without a version does not
     // set the version of the assembly.
