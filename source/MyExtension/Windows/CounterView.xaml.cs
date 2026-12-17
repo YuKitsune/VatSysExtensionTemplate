@@ -1,7 +1,7 @@
 using System.Windows.Controls;
-using MyPlugin.ViewModels;
+using MyExtension.ViewModels;
 
-namespace MyPlugin.Windows;
+namespace MyExtension.Windows;
 
 public partial class CounterView : UserControl
 {

@@ -9,9 +9,9 @@ using Serilog;
 partial class Build
 {
     // The template values that the Bootstrap target replaces
-    const string PluginNamePlaceholder = "My Plugin";
-    const string ProjectNamePlaceholder = "MyPlugin";
-    const string MailboxNamePlaceholder = "dev.example.my-plugin";
+    const string ExtensionNamePlaceholder = "My Extension";
+    const string ProjectNamePlaceholder = "MyExtension";
+    const string MailboxNamePlaceholder = "dev.example.my-extension";
     const string RepositoryPlaceholder = "YuKitsune/vatSysPluginTemplate";
 
     // The Bootstrap target changes only the repository in this file, because the shield URLs contain it
@@ -23,31 +23,31 @@ partial class Build
     // The Bootstrap target deletes this file when it is complete, because the bootstrapped project does not use it
     AbsolutePath BootstrapBuildFilePath => RootDirectory / "build" / "Build.Bootstrap.cs";
 
-    static readonly string[] BootstrapFileExtensions = [".cs", ".csproj", ".slnx", ".xaml", ".bat"];
+    static readonly string[] BootstrapFileExtensions = [".cs", ".csproj", ".slnx", ".xaml", ".bat", ".json"];
 
-    [Parameter("The display name of the plugin (e.g. 'Hold Plugin')")]
-    readonly string PluginName;
+    [Parameter("The display name of the extension (e.g. 'Hold Extension')")]
+    readonly string ExtensionName;
 
-    [Parameter("The name of the project, the assembly, and the root namespace (e.g. 'HoldPlugin')")]
+    [Parameter("The name of the project, the assembly, and the root namespace (e.g. 'HoldExtension')")]
     readonly string ProjectName;
 
-    [Parameter("The reverse DNS name of the plugin mailbox (e.g. 'dev.example.hold')")]
+    [Parameter("The reverse DNS name of the extension mailbox (e.g. 'dev.example.hold')")]
     readonly string MailboxName;
 
     Target Bootstrap => _ => _
-        .Description("Replaces the template values with the names of your plugin. You can run this target only one time.")
-        .Requires(() => PluginName)
+        .Description("Replaces the template values with the names of your extension. You can run this target only one time.")
+        .Requires(() => ExtensionName)
         .Requires(() => ProjectName)
         .Requires(() => MailboxName)
         .Executes(() =>
         {
             Assert.FileExists(TemplateMarkerPath, "The project is already bootstrapped");
             Assert.True(
-                Regex.IsMatch(PluginName, @"^[A-Za-z0-9][A-Za-z0-9 ._()-]*$"),
-                "The plugin name can contain only letters, digits, spaces, and the characters . _ ( ) -");
+                Regex.IsMatch(ExtensionName, @"^[A-Za-z0-9][A-Za-z0-9 ._()-]*$"),
+                "The extension name can contain only letters, digits, spaces, and the characters . _ ( ) -");
             Assert.True(
                 Regex.IsMatch(ProjectName, @"^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$"),
-                "The project name must be a valid C# namespace (e.g. 'HoldPlugin')");
+                "The project name must be a valid C# namespace (e.g. 'HoldExtension')");
             Assert.True(
                 Regex.IsMatch(MailboxName, @"^[a-z0-9-]+(\.[a-z0-9-]+)+$"),
                 "The mailbox name must be a lowercase reverse DNS name (e.g. 'dev.example.hold')");
@@ -67,7 +67,7 @@ partial class Build
                 // Replace the mailbox name first, because it is the longest value
                 var newText = text
                     .Replace(MailboxNamePlaceholder, MailboxName)
-                    .Replace(PluginNamePlaceholder, PluginName)
+                    .Replace(ExtensionNamePlaceholder, ExtensionName)
                     .Replace(ProjectNamePlaceholder, ProjectName);
 
                 if (newText == text)

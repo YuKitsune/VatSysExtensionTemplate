@@ -1,6 +1,6 @@
 using MediatR;
 
-namespace MyPlugin.Core.Contracts;
+namespace MyExtension.Core.Contracts;
 
 /// <summary>
 /// Adds one to the counter. The response is the new value of the counter.

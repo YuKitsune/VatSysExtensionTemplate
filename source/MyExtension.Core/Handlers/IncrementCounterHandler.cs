@@ -1,7 +1,7 @@
 using MediatR;
-using MyPlugin.Core.Contracts;
+using MyExtension.Core.Contracts;
 
-namespace MyPlugin.Core.Handlers;
+namespace MyExtension.Core.Handlers;
 
 public class IncrementCounterHandler(Counter counter) : IRequestHandler<IncrementCounterRequest, int>
 {

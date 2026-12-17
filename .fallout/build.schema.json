@@ -24,16 +24,13 @@
     "ExecutableTarget": {
       "type": "string",
       "enum": [
-        "AddNuGetSource",
         "Bootstrap",
         "Compile",
-        "DownloadVatSys",
         "Install",
         "Package",
         "Release",
         "Repack",
         "Test",
-        "TestCore",
         "Uninstall"
       ]
     },
@@ -123,42 +120,38 @@
           ],
           "description": "Configuration to build - Default is 'Debug' (local) or 'Release' (server)"
         },
+        "ExtensionName": {
+          "type": "string",
+          "description": "The display name of the extension (e.g. 'Hold Extension')"
+        },
         "ForceVersion": {
           "type": "string",
           "description": "Version to use instead of the version in version.txt (e.g. 1.0.0-rc1)"
         },
         "GitHubToken": {
           "type": "string",
-          "description": "GitHub token for uploading the plugin to the release",
+          "description": "GitHub token for uploading the extension and the plugin to the release",
           "default": "Secrets must be entered via 'fallout :secrets [profile]'"
+        },
+        "InstallAsPlugin": {
+          "type": "boolean",
+          "description": "Install the plugin build, in place of the extension build"
         },
         "MailboxName": {
           "type": "string",
-          "description": "The reverse DNS name of the plugin mailbox (e.g. 'dev.example.hold')"
-        },
-        "NuGetToken": {
-          "type": "string",
-          "description": "GitHub personal access token (classic) with the read:packages scope, for the NuGet feed",
-          "default": "Secrets must be entered via 'fallout :secrets [profile]'"
-        },
-        "NuGetUsername": {
-          "type": "string",
-          "description": "GitHub username for the NuGet feed"
-        },
-        "PluginName": {
-          "type": "string",
-          "description": "The display name of the plugin (e.g. 'Hold Plugin')"
+          "description": "The reverse DNS name of the extension mailbox (e.g. 'dev.example.hold')"
         },
         "ProfileName": {
-          "type": "string"
+          "type": "string",
+          "description": "The name of the vatSys profile to install the extension to. If empty, the extension is installed for all the profiles (usually in Program Files)."
         },
         "ProjectName": {
           "type": "string",
-          "description": "The name of the project, the assembly, and the root namespace (e.g. 'HoldPlugin')"
+          "description": "The name of the project, the assembly, and the root namespace (e.g. 'HoldExtension')"
         },
-        "VatSysPath": {
+        "VatSysExePath": {
           "type": "string",
-          "description": "Path to the vatSys installation"
+          "description": "Path to vatSys.exe. If empty, the build downloads vatSys."
         }
       }
     },

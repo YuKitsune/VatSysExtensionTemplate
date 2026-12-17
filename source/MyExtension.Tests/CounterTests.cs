@@ -1,9 +1,9 @@
-using MyPlugin.Core;
-using MyPlugin.Core.Contracts;
-using MyPlugin.Core.Handlers;
+using MyExtension.Core;
+using MyExtension.Core.Contracts;
+using MyExtension.Core.Handlers;
 using Shouldly;
 
-namespace MyPlugin.Tests;
+namespace MyExtension.Tests;
 
 public class CounterTests
 {
