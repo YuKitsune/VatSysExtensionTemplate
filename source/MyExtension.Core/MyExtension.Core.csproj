@@ -9,7 +9,8 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="MediatR" Version="12.4.1" />
+        <!-- MediatR 13 and later have a commercial license. 12.5.0 is the last version under Apache-2.0. -->
+        <PackageReference Include="MediatR" Version="[12.5.0]" />
         <PackageReference Include="Polyfill" Version="11.4.5">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

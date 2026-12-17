@@ -6,8 +6,8 @@ using VatSysExtensions.Hosting;
 namespace MyExtension;
 
 /// <summary>
-/// Runs the extension as a normal vatSys plugin, without the vatSys Extension Host. Only the plugin build
-/// (<c>-p:BuildAsPlugin=true</c>) contains this class.
+/// Runs the extension as a traditional vatSys plugin, without the vatSys Extension Host.
+/// Only the plugin build (<c>-p:BuildAsPlugin=true</c>) contains this class.
 /// </summary>
 [Export(typeof(IPlugin))]
 public class Plugin() : ExtensionToPluginAdapter<Extension>(Extension.MailboxName, Extension.Name);

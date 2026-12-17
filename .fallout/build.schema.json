@@ -29,7 +29,6 @@
         "Install",
         "Package",
         "Release",
-        "Repack",
         "Test",
         "Uninstall"
       ]

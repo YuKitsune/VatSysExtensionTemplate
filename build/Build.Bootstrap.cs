@@ -14,6 +14,12 @@ partial class Build
     const string MailboxNamePlaceholder = "dev.example.my-extension";
     const string RepositoryPlaceholder = "YuKitsune/VatSysExtensionTemplate";
 
+    // The line in Build.cs that has the name of the release files
+    const string ReleaseNamePlaceholder = "const string ReleaseName = \"My\";";
+
+    // The name of the plugin build: its assembly name, and the name in the DLL unblock script
+    const string PluginNamePlaceholder = "MyPlugin";
+
     // The Bootstrap target changes only the repository in this file, because the shield URLs contain it
     AbsolutePath ReadmePath => RootDirectory / "README.md";
 
@@ -55,6 +61,13 @@ partial class Build
                 GitRepository?.IsGitHubRepository() == true,
                 "The repository must have a GitHub remote, so the README shields can link to it");
 
+            // The release files have the project name without an Extension or Plugin suffix, so that the names do not
+            // repeat the suffix. For example, HoldExtension, Hold, and HoldPlugin all give HoldExtension.1.0.0.vsext and
+            // HoldPlugin.1.0.0.zip.
+            var releaseName = Regex.Replace(ProjectName, "(Extension|Plugin)$", "");
+            if (releaseName.Length == 0)
+                releaseName = ProjectName;
+
             var files = GitTasks.Git("ls-files", workingDirectory: RootDirectory, logOutput: false)
                 .Select(o => RootDirectory / o.Text)
                 .Where(f => BootstrapFileExtensions.Contains(f.Extension))
@@ -66,6 +79,8 @@ partial class Build
 
                 // Replace the mailbox name first, because it is the longest value
                 var newText = text
+                    .Replace(ReleaseNamePlaceholder, $"const string ReleaseName = \"{releaseName}\";")
+                    .Replace(PluginNamePlaceholder, $"{releaseName}Plugin")
                     .Replace(MailboxNamePlaceholder, MailboxName)
                     .Replace(ExtensionNamePlaceholder, ExtensionName)
                     .Replace(ProjectNamePlaceholder, ProjectName);

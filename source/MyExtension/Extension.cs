@@ -18,8 +18,7 @@ using VatSysExtensions.Windows;
 namespace MyExtension;
 
 /// <summary>
-/// The vatSys extension. The vatSys Extension Host starts and stops it while vatSys runs. The plugin build runs it as
-/// a normal vatSys plugin (see <c>Plugin</c>).
+/// The vatSys extension. The vatSys Extension Host starts and stops it while vatSys runs.
 /// </summary>
 public class Extension : IExtension
 {
@@ -30,11 +29,12 @@ public class Extension : IExtension
 #endif
 
     /// <summary>
-    /// The name that other plugins use to send messages to this extension. Keep it the same as the ID in extension.json.
+    /// The name that other plugins use to send messages to this extension.
+    /// Should be the same as the ID in extension.json.
     /// </summary>
     public const string MailboxName = "dev.example.my-extension";
 
-    // The actions that undo the start, in the opposite sequence of the start
+    // The actions that undo things performed during startup, in the opposite sequence of the startup
     readonly Stack<Action> _stopActions = new();
 
     IErrorWindow _errorWindow = null!;
@@ -45,7 +45,7 @@ public class Extension : IExtension
     public void ConfigureExtension(IServiceCollection services, ExtensionContext context)
     {
         services
-            // The logs also go to a file in the vatSys Files folder, with a new file each day
+            // Write logs to a file in the vatSys Files folder, with a new file each day
             .AddLogging(logging => logging.AddFile(Path.Combine(Helpers.GetFilesFolder(), "MyExtension-{Date}.log")))
             .AddErrorWindow(Name)
             .AddWindowManager()
@@ -65,22 +65,26 @@ public class Extension : IExtension
 
         AddMenuItem();
 
-        // Connect the handlers that have the PluginMessageHandler attribute to the messages from other plugins.
-        // Add all the handlers before you start the messenger.
+        // Connect the MediatR handlers that have [PluginMessageHandler] to the messages from other plugins.
+        // Make sure you add all the handlers here before you start the messenger.
         var messenger = serviceProvider.GetRequiredService<IPluginMessenger>();
-        var handlers = messenger.SubscribeHandlers(typeof(Extension).Assembly, _mediator, new JsonMessageSerializer());
+        var handlers = messenger.SubscribeHandlers(
+            typeof(Extension).Assembly,
+            _mediator,
+            new JsonMessageSerializer());
         _stopActions.Push(handlers.Dispose);
         messenger.Start();
 
         _stopActions.Push(() => _windowManager.Close(WindowKeys.Counter));
 
-        // The logs show in the Extension Manager. In the plugin build, they go to System.Diagnostics.Trace.
         serviceProvider.GetRequiredService<ILogger<Extension>>().LogInformation("{Name} started", Name);
         return Task.CompletedTask;
     }
 
-    // Undo all that StartAsync did. After the extension is stopped, the extension host disposes the services. So the messenger
-    // closes its mailbox, and the work queue stops.
+    // Undo all that StartAsync did.
+    // After the extension is stopped, the extension host will dispose all services registered in IServiceProvider for
+    // you, so the messenger closes its mailbox, the work queue stops, etc.
+    // Anything you've configured yourself, or anything non-IDisposable that needs to be undone should be done here.
     public Task StopAsync(IServiceProvider serviceProvider, CancellationToken cancellationToken)
     {
         while (_stopActions.Count > 0)
@@ -99,11 +103,12 @@ public class Extension : IExtension
             CustomToolStripMenuItemCategory.Tools,
             item));
 
-        // vatSys has no method that removes a custom menu item
         _stopActions.Push(() => item.Owner?.Items.Remove(item));
     }
 
-    // The menu item click occurs on the UI thread. An exception that is not caught on the UI thread stops vatSys.
+    // The menu item click occurs on the UI thread.
+    // An exception that is not caught on the UI thread stops vatSys, so make sure you catch exceptions in any method
+    // call from vatSys to your extension.
     void ToggleCounterWindow()
     {
         try

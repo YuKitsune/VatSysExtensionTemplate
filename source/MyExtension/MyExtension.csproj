@@ -31,11 +31,15 @@
     -->
     <PropertyGroup Condition="'$(BuildAsPlugin)' == 'true'">
         <DefineConstants>$(DefineConstants);PLUGIN</DefineConstants>
+
+        <!-- The plugin assembly has the Plugin suffix, so that it is not confused with the extension assembly. -->
+        <AssemblyName>MyPlugin</AssemblyName>
     </PropertyGroup>
 
     <ItemGroup>
         <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
-        <PackageReference Include="MediatR" Version="12.4.1" />
+        <!-- MediatR 13 and later have a commercial license. 12.5.0 is the last version under Apache-2.0. -->
+        <PackageReference Include="MediatR" Version="[12.5.0]" />
         <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.1" />
         <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.1" />
         <PackageReference Include="Serilog.Extensions.Logging.File" Version="3.0.0" />
@@ -43,11 +47,11 @@
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="VatSysExtensions.Core" Version="0.5.0" />
-        <PackageReference Include="VatSysExtensions.Hosting" Version="0.5.0" />
-        <PackageReference Include="VatSysExtensions.Messaging" Version="0.5.0" />
-        <PackageReference Include="VatSysExtensions.Messaging.MediatR" Version="0.5.0" />
-        <PackageReference Include="VatSysExtensions.Wpf" Version="0.5.0" />
+        <PackageReference Include="VatSysExtensions.Core" Version="0.5.3" />
+        <PackageReference Include="VatSysExtensions.Hosting" Version="0.5.3" />
+        <PackageReference Include="VatSysExtensions.Messaging" Version="0.5.3" />
+        <PackageReference Include="VatSysExtensions.Messaging.MediatR" Version="0.5.3" />
+        <PackageReference Include="VatSysExtensions.Wpf" Version="0.5.3" />
     </ItemGroup>
 
     <ItemGroup>
