@@ -12,7 +12,7 @@ partial class Build
     const string ExtensionNamePlaceholder = "My Extension";
     const string ProjectNamePlaceholder = "MyExtension";
     const string MailboxNamePlaceholder = "dev.example.my-extension";
-    const string RepositoryPlaceholder = "YuKitsune/vatSysPluginTemplate";
+    const string RepositoryPlaceholder = "YuKitsune/VatSysExtensionTemplate";
 
     // The Bootstrap target changes only the repository in this file, because the shield URLs contain it
     AbsolutePath ReadmePath => RootDirectory / "README.md";
