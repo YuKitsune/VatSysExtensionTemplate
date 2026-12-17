@@ -106,13 +106,8 @@ partial class Build : FalloutBuild
                 version ?? "(none)",
                 Configuration);
 
-            CompileProject(ExtensionBuildOutputDirectory, buildAsPlugin: false, vatSysExePath, version);
-            CompileProject(PluginBuildOutputDirectory, buildAsPlugin: true, vatSysExePath, version);
-
-            // The VatSysExtensions.Hosting package copies extension.json to the output directory. The plugin build must
-            // not contain it: in a vatSys plugins directory, the extension host would also load the plugin as an
-            // extension.
-            (PluginBuildOutputDirectory / ExtensionBuildTasks.ManifestFileName).DeleteFile();
+            CompileExtensionBuild(vatSysExePath, version);
+            CompilePluginBuild(vatSysExePath, version);
         });
 
     Target Repack => _ => _
@@ -249,35 +244,48 @@ partial class Build : FalloutBuild
             }
         });
 
-    void CompileProject(AbsolutePath outputDirectory, bool buildAsPlugin, AbsolutePath vatSysExePath, string version)
+    // Builds the vatSys extension
+    void CompileExtensionBuild(AbsolutePath vatSysExePath, string version)
     {
-        DotNetTasks.DotNetBuild(s =>
-        {
-            s = s
-                .SetProjectFile(ExtensionProjectPath)
-                .SetConfiguration(Configuration)
-                .SetOutputDirectory(outputDirectory)
-                .SetProperty("VatSysExePath", vatSysExePath)
-                .SetProperty("BuildAsPlugin", buildAsPlugin);
+        DotNetTasks.DotNetBuild(s => SetVersions(s
+            .SetProjectFile(ExtensionProjectPath)
+            .SetConfiguration(Configuration)
+            .SetOutputDirectory(ExtensionBuildOutputDirectory)
+            .SetProperty("VatSysExePath", vatSysExePath), version));
+    }
 
+    // Builds the normal vatSys plugin. The PLUGIN symbol adds the Plugin class.
+    void CompilePluginBuild(AbsolutePath vatSysExePath, string version)
+    {
+        DotNetTasks.DotNetBuild(s => SetVersions(s
+            .SetProjectFile(ExtensionProjectPath)
+            .SetConfiguration(Configuration)
+            .SetOutputDirectory(PluginBuildOutputDirectory)
+            .SetProperty("VatSysExePath", vatSysExePath)
+            .SetProperty("BuildAsPlugin", true)
             // The plugin build has its own obj directory, so that the two builds do not use the files of each other
-            if (buildAsPlugin)
-                s = s.SetProperty("IntermediateOutputPath", @"obj\Plugin\");
+            .SetProperty("IntermediateOutputPath", @"obj\Plugin\"), version));
 
-            // Without a version, the assembly keeps the version in the project file
-            if (version is null)
-                return s;
+        // The VatSysExtensions.Hosting package copies extension.json to the output directory. The plugin build must not
+        // contain it: in a vatSys plugins directory, the extension host would also load the plugin as an extension.
+        (PluginBuildOutputDirectory / ExtensionBuildTasks.ManifestFileName).DeleteFile();
+    }
 
-            // The file version cannot have a pre-release label or build metadata. Do not set the assembly version. The
-            // SDK makes it from the version. If the build or the project sets it, the XAML compiler adds it to the pack
-            // URIs of the views, and WPF can read the XAML of another build that has the same assembly version (for
-            // example, two debug builds).
-            var majorMinorPatch = version.Split('-', '+')[0];
-            return s
-                .SetVersion(version)
-                .SetFileVersion(majorMinorPatch)
-                .SetInformationalVersion(version);
-        });
+    // Without a version, the assembly keeps the version in the project file. Do not set the assembly version. The SDK
+    // makes it from the version. If the build or the project sets it, the XAML compiler adds it to the pack URIs of the
+    // views, and WPF can read the XAML of another build that has the same assembly version (for example, two debug
+    // builds).
+    static DotNetBuildSettings SetVersions(DotNetBuildSettings settings, string version)
+    {
+        if (version is null)
+            return settings;
+
+        // The file version cannot have a pre-release label or build metadata
+        var majorMinorPatch = version.Split('-', '+')[0];
+        return settings
+            .SetVersion(version)
+            .SetFileVersion(majorMinorPatch)
+            .SetInformationalVersion(version);
     }
 
     // Merges MyExtension.Core and all the other dependencies into the extension assembly, and deletes the merged files
