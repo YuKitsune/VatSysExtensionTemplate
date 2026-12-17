@@ -89,16 +89,16 @@ The `Bootstrap` target will configure the project with the values you provide.
 To compile the extension and install it into vatSys for testing, run this command on Windows:
 
 ```shell
-dotnet fallout Install --profile-name "<profile name>"
+dotnet fallout install-extension --profile-name "<profile name>"
 ```
 
 The `Debug` configuration installs the extension to `Documents\vatSys Files\Profiles\<profile name>\Plugins\MyExtension - Debug`.
 Without `--profile-name`, the build installs the extension globally, to `<vatSys directory>\bin\Plugins`.
 The vatSys directory is usually in Program Files, which may require administrator privileges.
 
-The `Install` target installs the extension.
+The `install-extension` target installs the extension.
 The [vatSys Extension Host](https://github.com/YuKitsune/vatSysToolbox/tree/main/source/VatSysExtensionHost) must be installed to load it.
-To install the plugin instead, add `--install-as-plugin`.
+To install the plugin instead, use `install-plugin`.
 **Do not install both, because vatSys will run the extension twice.**
 
 To remove the extension:

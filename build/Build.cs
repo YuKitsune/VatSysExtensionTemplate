@@ -50,9 +50,6 @@ partial class Build : FalloutBuild
     [Parameter("The name of the vatSys profile to install the extension to. If empty, the extension is installed globally (usually in Program Files).")]
     readonly string ProfileName;
 
-    [Parameter("Install the plugin rather than the extension.")]
-    readonly bool InstallAsPlugin;
-
     [Parameter("Path to vatSys.exe. If empty, the build downloads vatSys.")]
     readonly AbsolutePath VatSysExePath;
 
@@ -130,22 +127,22 @@ partial class Build : FalloutBuild
             UninstallPlugin();
         });
 
-    // Installs the extension, or the plugin. Do not install both, because vatSys would run the extension two times.
-    Target Install => _ => _
+    Target InstallExtension => _ => _
         .DependsOn(Compile)
         .DependsOn(Uninstall)
         .Executes(() =>
         {
-            if (InstallAsPlugin)
-            {
-                Assert.True(BuildPlugin, "Cannot install the plugin, because BuildPlugin is false");
-                InstallPlugin();
-            }
-            else
-            {
-                Assert.True(BuildExtension, "Cannot install the extension, because BuildExtension is false");
-                InstallExtension();
-            }
+            Assert.True(BuildExtension, "Cannot install the extension, because BuildExtension is false");
+            InstallExtensionInternal();
+        });
+
+    Target InstallPlugin => _ => _
+        .DependsOn(Compile)
+        .DependsOn(Uninstall)
+        .Executes(() =>
+        {
+            Assert.True(BuildPlugin, "Cannot install the plugin, because BuildPlugin is false");
+            InstallPluginInternal();
         });
 
     Target Package => _ => _

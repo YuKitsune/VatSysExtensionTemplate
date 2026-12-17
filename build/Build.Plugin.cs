@@ -47,7 +47,7 @@ partial class Build
         (PluginBuildOutputDirectory / ExtensionBuildTasks.ManifestFileName).DeleteFile();
     }
 
-    void InstallPlugin()
+    void InstallPluginInternal()
     {
         var pluginDirectory = ExtensionBuildTasks.GetPluginsDirectory(ProfileName) / PluginDirectoryName;
         try

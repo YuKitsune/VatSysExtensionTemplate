@@ -35,7 +35,7 @@ partial class Build
             .SetInformationalVersion(version));
     }
 
-    void InstallExtension()
+    void InstallExtensionInternal()
     {
         ExtensionBuildTasks.Install(ExtensionBuildOutputDirectory, ExtensionDirectoryName, ProfileName);
     }
