@@ -47,36 +47,6 @@ partial class Build
         (PluginBuildOutputDirectory / ExtensionBuildTasks.ManifestFileName).DeleteFile();
     }
 
-    void InstallPluginInternal()
-    {
-        var pluginDirectory = ExtensionBuildTasks.GetPluginsDirectory(ProfileName) / PluginDirectoryName;
-        try
-        {
-            pluginDirectory.CreateOrCleanDirectory();
-            foreach (var file in PluginBuildOutputDirectory.GetFiles())
-            {
-                file.CopyToDirectory(pluginDirectory, ExistsPolicy.MergeAndOverwrite);
-            }
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            // Usually, the plugins directory for all the profiles is in Program Files
-            throw new UnauthorizedAccessException(
-                $"Cannot change {pluginDirectory}: {ex.Message} Run the build again as an administrator, or set " +
-                "--profile-name to install the plugin to a profile.",
-                ex);
-        }
-
-        Log.Information("Plugin installed to {PluginDirectory}", pluginDirectory);
-    }
-
-    void UninstallPlugin()
-    {
-        // The plugin directories are in the same plugins directory as the extension directories
-        ExtensionBuildTasks.Uninstall(DebugPluginName, ProfileName);
-        ExtensionBuildTasks.Uninstall(ReleasePluginName, ProfileName);
-    }
-
     // Packages the plugin into the zip file
     void PackagePlugin()
     {
@@ -108,5 +78,48 @@ partial class Build
 
         Log.Information("Packaging {OutputDirectory} to {ZipPath}", PluginPackageDirectory, PluginZipPath);
         PluginPackageDirectory.ZipTo(PluginZipPath);
+    }
+
+    void InstallPluginInternal()
+    {
+        var pluginDirectory = ExtensionBuildTasks.GetPluginsDirectory(ProfileName) / PluginDirectoryName;
+        try
+        {
+            pluginDirectory.CreateOrCleanDirectory();
+            foreach (var file in PluginBuildOutputDirectory.GetFiles())
+            {
+                file.CopyToDirectory(pluginDirectory, ExistsPolicy.MergeAndOverwrite);
+            }
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            // Usually, the plugins directory for all the profiles is in Program Files
+            throw new UnauthorizedAccessException(
+                $"Cannot change {pluginDirectory}: {ex.Message} Run the build again as an administrator, or set " +
+                "--profile-name to install the plugin to a profile.",
+                ex);
+        }
+
+        Log.Information("Plugin installed to {PluginDirectory}", pluginDirectory);
+    }
+
+    void UninstallPlugin()
+    {
+        var pluginsDirectory = ExtensionBuildTasks.GetPluginsDirectory(ProfileName);
+        foreach (var pluginDirectory in new[] { pluginsDirectory / DebugPluginName, pluginsDirectory / ReleasePluginName })
+        {
+            try
+            {
+                pluginDirectory.DeleteDirectory();
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                // Usually, the plugins directory for all the profiles is in Program Files
+                throw new UnauthorizedAccessException(
+                    $"Cannot change {pluginDirectory}: {ex.Message} Run the build again as an administrator, or set " +
+                    "--profile-name to uninstall the plugin from a profile.",
+                    ex);
+            }
+        }
     }
 }

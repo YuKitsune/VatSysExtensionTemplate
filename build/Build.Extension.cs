@@ -17,6 +17,7 @@ partial class Build
 
     // The release uploads the .vsext package in this directory
     AbsolutePath ExtensionPackageDirectory => TemporaryDirectory / "package" / "extension";
+    AbsolutePath ExtensionPackagePath => ExtensionPackageDirectory / $"{ReleaseName}Extension.{GetVersion()}.vsext";
 
     void CompileExtension(AbsolutePath vatSysExePath, string version)
     {
@@ -35,17 +36,6 @@ partial class Build
             .SetInformationalVersion(version));
     }
 
-    void InstallExtensionInternal()
-    {
-        ExtensionBuildTasks.Install(ExtensionBuildOutputDirectory, ExtensionDirectoryName, ProfileName);
-    }
-
-    void UninstallExtension()
-    {
-        ExtensionBuildTasks.Uninstall(DebugExtensionName, ProfileName);
-        ExtensionBuildTasks.Uninstall(ReleaseExtensionName, ProfileName);
-    }
-
     // Packages the extension into the .vsext file
     void PackageExtension()
     {
@@ -55,5 +45,18 @@ partial class Build
             ExtensionPackageDirectory,
             $"{ReleaseName}Extension",
             GetVersion());
+    }
+
+    // Installs the .vsext package that the Package target made. The installed file has the same name for each build, so
+    // that Reload in the Extension Manager loads the new build while vatSys runs.
+    void InstallExtensionInternal()
+    {
+        ExtensionBuildTasks.Install(ExtensionPackagePath, ExtensionDirectoryName, ProfileName);
+    }
+
+    void UninstallExtension()
+    {
+        ExtensionBuildTasks.Uninstall(DebugExtensionName, ProfileName);
+        ExtensionBuildTasks.Uninstall(ReleaseExtensionName, ProfileName);
     }
 }

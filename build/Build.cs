@@ -121,7 +121,24 @@ partial class Build : FalloutBuild
                 .SetConfiguration(Configuration));
         });
 
-    // Uninstalls both the extension and the plugin, so that vatSys does not run an old build of the other one
+    // InstallExtension installs the package of a debug build. The Release target requires the release configuration.
+    Target Package => _ => _
+        .DependsOn(Compile)
+        .DependsOn(Test)
+        .Executes(() =>
+        {
+            if (BuildExtension)
+            {
+                PackageExtension();
+            }
+
+            if (BuildPlugin)
+            {
+                PackagePlugin();
+            }
+        });
+
+    // Uninstalls both the extension and the plugin, so that vatSys does not run an old build of the other one.
     Target Uninstall => _ => _
         .Executes(() =>
         {
@@ -130,7 +147,7 @@ partial class Build : FalloutBuild
         });
 
     Target InstallExtension => _ => _
-        .DependsOn(Compile)
+        .DependsOn(Package)
         .DependsOn(Uninstall)
         .Executes(() =>
         {
@@ -145,23 +162,6 @@ partial class Build : FalloutBuild
         {
             Assert.True(BuildPlugin, "Cannot install the plugin, because BuildPlugin is false");
             InstallPluginInternal();
-        });
-
-    Target Package => _ => _
-        .DependsOn(Compile)
-        .DependsOn(Test)
-        .Requires(() => Configuration == Configuration.Release)
-        .Executes(() =>
-        {
-            if (BuildExtension)
-            {
-                PackageExtension();
-            }
-
-            if (BuildPlugin)
-            {
-                PackagePlugin();
-            }
         });
 
     Target Release => _ => _

@@ -26,7 +26,8 @@
       "enum": [
         "Bootstrap",
         "Compile",
-        "Install",
+        "InstallExtension",
+        "InstallPlugin",
         "Package",
         "Release",
         "Test",
@@ -111,13 +112,21 @@
   "allOf": [
     {
       "properties": {
+        "BuildExtension": {
+          "type": "boolean",
+          "description": "Build the extension. The default is true"
+        },
+        "BuildPlugin": {
+          "type": "boolean",
+          "description": "Build the plugin. The default is true"
+        },
         "Configuration": {
           "type": "string",
           "enum": [
             "Debug",
             "Release"
           ],
-          "description": "Configuration to build - Default is 'Debug' (local) or 'Release' (server)"
+          "description": "Configuration to build - Default is 'Debug' when running locally, or 'Release' when running on a build server"
         },
         "ExtensionName": {
           "type": "string",
@@ -132,17 +141,13 @@
           "description": "GitHub token for uploading the extension and the plugin to the release",
           "default": "Secrets must be entered via 'fallout :secrets [profile]'"
         },
-        "InstallAsPlugin": {
-          "type": "boolean",
-          "description": "Install the plugin build, in place of the extension build"
-        },
         "MailboxName": {
           "type": "string",
           "description": "The reverse DNS name of the extension mailbox (e.g. 'dev.example.hold')"
         },
         "ProfileName": {
           "type": "string",
-          "description": "The name of the vatSys profile to install the extension to. If empty, the extension is installed for all the profiles (usually in Program Files)."
+          "description": "The name of the vatSys profile to install the extension to. If empty, the extension is installed globally (usually in Program Files)"
         },
         "ProjectName": {
           "type": "string",
@@ -150,7 +155,7 @@
         },
         "VatSysExePath": {
           "type": "string",
-          "description": "Path to vatSys.exe. If empty, the build downloads vatSys."
+          "description": "Path to vatSys.exe. If empty, the build downloads vatSys"
         }
       }
     },

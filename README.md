@@ -92,11 +92,13 @@ To compile the extension and install it into vatSys for testing, run this comman
 dotnet fallout install-extension --profile-name "<profile name>"
 ```
 
-The `Debug` configuration installs the extension to `Documents\vatSys Files\Profiles\<profile name>\Plugins\MyExtension - Debug`.
+The `Debug` configuration installs the extension package to `Documents\vatSys Files\Profiles\<profile name>\Plugins\MyExtension - Debug.vsext`.
 Without `--profile-name`, the build installs the extension globally, to `<vatSys directory>\bin\Plugins`.
 The vatSys directory is usually in Program Files, which may require administrator privileges.
 
 The `install-extension` target installs the extension.
+While vatSys runs, you can run `install-extension` again, and then select **Reload** in the Extension Manager to load the new build.
+
 The [vatSys Extension Host](https://github.com/YuKitsune/vatSysToolbox/tree/main/source/VatSysExtensionHost) must be installed to load it.
 To install the plugin instead, use `install-plugin`.
 **Do not install both, because vatSys will run the extension twice.**
