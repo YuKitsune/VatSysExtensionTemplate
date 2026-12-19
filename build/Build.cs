@@ -41,6 +41,8 @@ partial class Build : FalloutBuild
     [Parameter("Configuration to build - Default is 'Debug' when running locally, or 'Release' when running on a build server.")]
     readonly Configuration Configuration = IsLocalBuild ? Configuration.Debug : Configuration.Release;
 
+    public static int Main () => Execute<Build>();
+
     [Parameter("Build the extension. The default is true.")]
     readonly bool BuildExtension = true;
 
