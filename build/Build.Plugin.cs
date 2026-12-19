@@ -20,8 +20,11 @@ partial class Build
 
     AbsolutePath PluginBuildOutputDirectory => TemporaryDirectory / "build" / "plugin";
 
-    // The release uploads the zip file in this directory
+    // The release uploads each file in this directory, so it contains only the zip file
     AbsolutePath PluginPackageDirectory => TemporaryDirectory / "package" / "plugin";
+
+    // The files that go into the zip file
+    AbsolutePath PluginZipContentsDirectory => TemporaryDirectory / "package" / "plugin-contents";
     AbsolutePath PluginZipPath => PluginPackageDirectory / $"{ReleaseName}Plugin.{GetVersion()}.zip";
 
     // Builds the extension as a plugin. The PLUGIN symbol adds the Plugin class.
@@ -53,18 +56,19 @@ partial class Build
         var unblockDllsScript = RootDirectory / "unblock-dlls.bat";
         var changelog = RootDirectory / "CHANGELOG.md";
 
+        PluginZipContentsDirectory.CreateOrCleanDirectory();
         PluginPackageDirectory.CreateOrCleanDirectory();
         foreach (var absolutePath in PluginBuildOutputDirectory.GetFiles().Where(f => f.Extension != ".pdb"))
         {
-            absolutePath.CopyToDirectory(PluginPackageDirectory, ExistsPolicy.MergeAndOverwrite);
+            absolutePath.CopyToDirectory(PluginZipContentsDirectory, ExistsPolicy.MergeAndOverwrite);
         }
 
-        unblockDllsScript.CopyToDirectory(PluginPackageDirectory, ExistsPolicy.FileOverwrite);
+        unblockDllsScript.CopyToDirectory(PluginZipContentsDirectory, ExistsPolicy.FileOverwrite);
 
         // release-please makes the changelog with the first release
         if (changelog.FileExists())
         {
-            changelog.CopyToDirectory(PluginPackageDirectory, ExistsPolicy.FileOverwrite);
+            changelog.CopyToDirectory(PluginZipContentsDirectory, ExistsPolicy.FileOverwrite);
         }
         else
         {
@@ -73,11 +77,11 @@ partial class Build
 
         if (GetVersion() is { } version)
         {
-            (PluginPackageDirectory / "version.txt").WriteAllText(version);
+            (PluginZipContentsDirectory / "version.txt").WriteAllText(version);
         }
 
-        Log.Information("Packaging {OutputDirectory} to {ZipPath}", PluginPackageDirectory, PluginZipPath);
-        PluginPackageDirectory.ZipTo(PluginZipPath);
+        Log.Information("Packaging {OutputDirectory} to {ZipPath}", PluginZipContentsDirectory, PluginZipPath);
+        PluginZipContentsDirectory.ZipTo(PluginZipPath);
     }
 
     void InstallPluginInternal()
